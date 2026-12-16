@@ -9,3 +9,13 @@ This extends [PR #293](https://github.com/goldbach-proofs-resources/goldbach-grh
 The two tails include the boundary atoms. `threeAtomTiltDemo` puts mass exactly at both excluded endpoints. The exponential comparison is classical. The contribution is an open-interval lower certificate with explicit moments, together with an integrable-envelope form. The estimates on M must be supplied separately.
 
 The extension and its example are independent Mathlib implementations by ZanyDReam, released under Apache-2.0. OpenAI Codex (GPT-6 family) assisted with the Lean code, examples, packaging and checks. No claim of mathematical priority or independent human review is made.
+
+## A continuous 64-step example
+
+[The demo](../../lean/Examples/DigitGateMomentsKitDemo.lean) also imports
+[CosineTransferKit](CosineTransferKit.md). For $V=\cos(2\pi x)/3-\cos(4\pi x)/10$
+and $D=\sum_{i<64}V(3^i x)$ its two checked integer witnesses give
+$\int e^D\ge 5.38$ and $\int e^{2D}\le 435$ on $(0,1]$.
+`GoldbachCircleToolkit.IntervalExample.certified` concludes
+$\mu\{0.01<D/64<0.09\}\ge 1/250$ without an external moment assumption.
+The general three-moment interface remains independent of the witness module.
