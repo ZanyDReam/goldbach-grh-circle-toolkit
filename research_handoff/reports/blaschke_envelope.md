@@ -7,8 +7,9 @@ way to budget these two costs separately. The individual Fourier coefficients
 may have either sign.
 
 The [rational verifier](../tools/blaschke_envelope.py) checks a finite set of
-inequalities for a family of cosine averages. The construction and the
-asymptotic estimates below are paper arguments.
+inequalities for a family of cosine averages. The [Lean module](../../lean/GoldbachCircleToolkit/BlaschkeEnvelopeKit.lean)
+proves the construction and the general asymptotic estimate. For the
+ternary example it gives explicit prefactors at every positive length.
 
 ## A portable bound
 

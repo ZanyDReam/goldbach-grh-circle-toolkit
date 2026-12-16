@@ -17,3 +17,5 @@ The [proof and replay guide](../../research_handoff/reports/blaschke_envelope.md
 separates the asymptotic paper argument from the rational inequalities
 verified by the [program](../../research_handoff/tools/blaschke_envelope.py).
 This is a research handoff outside the certified Lean core.
+
+[BlaschkeEnvelopeKit](BlaschkeEnvelopeKit.md) supplies a separate Lean proof of the construction and the example. The research program is not used to justify any Lean declaration.
