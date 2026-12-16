@@ -54,9 +54,10 @@ is incorporated. For earlier work on multiplicities see
 [Geil and Thomsen](https://arxiv.org/abs/0912.1436) and
 [the Hasse derivative grid bounds](https://arxiv.org/abs/1707.01354).
 
-## Beyond the formal statement
+## General polynomials and conditional hits
 
-The following extension is a paper argument only. For a general nonzero
+[PolynomialMultiplicityKit](PolynomialMultiplicityKit.md) proves the following extension and its sharpness on grids. [ProjectionPredictionKit](ProjectionPredictionKit.md) supplies conditional laws and relative perturbations for the multiaffine setting.
+ For a general nonzero
 polynomial with lexicographic leading exponent $d$ (first variable first),
 let $\nu(x)$ be the least total degree in $P(x+Z)$. Then
 $$
