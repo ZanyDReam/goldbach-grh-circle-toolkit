@@ -1,6 +1,6 @@
 # Two-sided witnesses for cosine transfer operators
 
-Use the [standard-library verifier](../tools/cosine_transfer_bounds.py) to bound every length of an exponential moment from a single positive trigonometric polynomial. This is an experimental certificate with a written proof. It makes no floating-point comparisons.
+Use the [standard-library verifier](../tools/cosine_transfer_bounds.py) to bound every length of an exponential moment from a single positive trigonometric polynomial. The [Lean module](../../lean/GoldbachCircleToolkit/CosineTransferKit.lean) proves the transfer comparison and checks the mixed-sign example independently. Python proposes and checks candidate data. It makes no floating-point comparisons.
 
 ## A mixed-sign example
 
