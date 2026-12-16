@@ -138,3 +138,42 @@ theorem DigitGateMomentsKitDemo (θ : ℝ) :
 end DigitalAdditiveResearchExamples
 end
 end GoldbachCircleToolkit.DigitGateMomentsKit
+
+namespace GoldbachCircleToolkit.DigitGateMomentsKit
+section
+namespace DigitalAdditiveResearchExamples
+
+open MeasureTheory ProbabilityTheory Real
+
+/-- With counting measure on three atoms, two observations are exactly on the
+excluded endpoints. Tilting by log 2 with step twice that gives a strictly
+positive lower bound using only the three moment values. -/
+theorem threeAtomTiltDemo :
+    (11 / 64 : ℝ) ≤ Measure.count.real {i : Fin 3 | -1 < (i.val : ℝ) - 1 ∧ (i.val : ℝ) - 1 < 1} := by
+  let D : Fin 3 → ℝ := fun i => (i.val : ℝ) - 1
+  have hm (v : ℝ) :
+      mgf D Measure.count v = (exp v)⁻¹ + 1 + exp v := by
+    unfold mgf
+    rw [integral_count, Fin.sum_univ_three]
+    norm_num [D, Real.exp_neg]
+  have hu : 0 ≤ log 2 := Real.log_nonneg (by norm_num)
+  have hh : 0 ≤ 2 * log 2 := by positivity
+  have hi (v : ℝ) : Integrable (fun i => exp (v * D i)) Measure.count := Integrable.of_finite
+  have he : exp (log 2) = 2 := exp_log (by norm_num)
+  have he₂ : exp (2 * log 2) = 4 := by rw [two_mul, Real.exp_add, he]; norm_num
+  have hL : mgf D Measure.count (log 2 - 2 * log 2) ≤ 7 / 2 := by
+    rw [hm, Real.exp_sub, he, he₂]
+    norm_num
+  have hC : 7 / 2 ≤ mgf D Measure.count (log 2) := by
+    rw [hm, he]
+    norm_num
+  have hR : mgf D Measure.count (log 2 + 2 * log 2) ≤ 73 / 8 := by
+    rw [hm, Real.exp_add, he, he₂]
+    norm_num
+  refine le_trans ?_ (IntervalTilt.lower_le_measure_of_three_moments
+    (measurable_of_finite D) hu hh (hi _) (hi _) hL hC hR (-1) 1)
+  norm_num [Real.exp_neg, he₂, he]
+
+end DigitalAdditiveResearchExamples
+end
+end GoldbachCircleToolkit.DigitGateMomentsKit
