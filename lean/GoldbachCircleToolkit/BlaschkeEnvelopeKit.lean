@@ -35,11 +35,15 @@ open MeasureTheory
 def wave (k : ℤ) (x : ℝ) : ℂ :=
   Complex.exp (k * (2 * Real.pi * Complex.I) * x)
 
-theorem wave_continuous (k : ℤ) : Continuous (wave k) := by
-  unfold wave
-  fun_prop
-
-@[simp] theorem wave_zero (x : ℝ) : wave 0 x = 1 := by simp [wave]
+/-- The transfer module supplies the real part. Fourier multiplication also
+needs the sine component of the complex character. -/
+private theorem wave_components (k : ℤ) (x : ℝ) :
+    wave k x = (CosineTransfer.wave k x : ℂ) +
+      (Real.sin (2 * Real.pi * k * x) : ℂ) * Complex.I := by
+  rw [wave, CosineTransfer.wave, Complex.ofReal_cos, Complex.ofReal_sin, ← Complex.exp_mul_I]
+  congr 1
+  push_cast
+  ring
 
 @[simp] theorem wave_norm (k : ℤ) (x : ℝ) : ‖wave k x‖ = 1 := by
   unfold wave
@@ -61,8 +65,10 @@ variable {T U : ℝ → ℝ} {B D : ℕ} {C E : ℝ}
 theorem continuous (h : TrigCost T B C) : Continuous T := by
   obtain ⟨ι, _, k, c, _, _, he⟩ := h
   have hc : Continuous (fun x => (T x : ℂ)) := by
-    simp_rw [he]
-    exact continuous_finsetSum _ fun i _ => continuous_const.mul (wave_continuous _)
+    simp_rw [he, wave_components]
+    refine continuous_finsetSum _ fun i _ => continuous_const.mul
+      ((Complex.continuous_ofReal.comp (CosineTransfer.continuous_wave (k i))).add ?_)
+    fun_prop
   simpa [Function.comp_def] using Complex.continuous_re.comp hc
 
 theorem abs_le (h : TrigCost T B C) (x : ℝ) : |T x| ≤ C := by
@@ -75,7 +81,8 @@ theorem mono (h : TrigCost T B C) (hb : B ≤ D) (hc : C ≤ E) : TrigCost T D E
   exact ⟨ι, inst, k, c, fun i => (hk i).trans hb, hn.trans hc, he⟩
 
 theorem const (a : ℝ) : TrigCost (fun _ => a) 0 |a| := by
-  refine ⟨Unit, inferInstance, fun _ => 0, fun _ => a, ?_, ?_, ?_⟩ <;> simp
+  refine ⟨Unit, inferInstance, fun _ => 0, fun _ => a, ?_, ?_, ?_⟩ <;>
+    simp [wave_components, CosineTransfer.wave_zero]
 
 theorem add (h : TrigCost T B C) (g : TrigCost U B E) :
     TrigCost (fun x => T x + U x) B (C + E) := by
@@ -136,18 +143,15 @@ theorem square_poly (h : TrigCost T B 1) (L : ℕ) (p : ℕ → ℝ) (hC : 0 ≤
     Real.sq_sqrt hC, abs_of_pos (by norm_num : (0:ℝ) < 4), mul_assoc] using
     (const 4).mul (hsum.pow 2)
 
-theorem wave_integral (k : ℤ) :
-    (∫ x in Set.Ioc (0 : ℝ) 1, wave k x) = if k = 0 then 1 else 0 := by
-  rw [← intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1)]
+private theorem sine_mean (k : ℤ) :
+    (∫ x in Set.Ioc (0 : ℝ) 1, Real.sin (2 * Real.pi * k * x)) = 0 := by
   by_cases hk : k = 0
   · simp [hk]
-  · have hc : (k : ℂ) * (2 * Real.pi * Complex.I) ≠ 0 :=
-      mul_ne_zero (Int.cast_ne_zero.mpr hk)
-        (mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-          Complex.I_ne_zero)
-    unfold wave
-    rw [integral_exp_mul_complex hc]
-    simp [hk, Complex.exp_int_mul_two_pi_mul_I]
+  have hc : 2 * Real.pi * (k : ℝ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) (Int.cast_ne_zero.mpr hk)
+  rw [← intervalIntegral.integral_of_le zero_le_one,
+    intervalIntegral.integral_comp_mul_left Real.sin hc, integral_sin, mul_zero, mul_one,
+    mul_comm (2 * Real.pi) (k : ℝ), Real.cos_int_mul_two_pi, Real.cos_zero, sub_self, smul_zero]
 
 /-- Collect terms in the full integer band. This gives a single coefficient
 per frequency, with the coefficient at zero computed using Lebesgue measure. -/
@@ -181,10 +185,17 @@ theorem collect (h : TrigCost T B C) :
   · rw [← integral_complex_ofReal]
     simp_rw [he]
     rw [integral_finsetSum]
-    · simp_rw [integral_const_mul, wave_integral]
-      simp [Finset.sum_filter]
+    · have mean (j : ℤ) : (∫ x in Set.Ioc (0 : ℝ) 1, wave j x) =
+          ((∫ x in Set.Ioc (0 : ℝ) 1, CosineTransfer.wave j x : ℝ) : ℂ) := by
+        simp_rw [wave_components]
+        rw [integral_add, integral_mul_const, integral_complex_ofReal, integral_complex_ofReal,
+          sine_mean, Complex.ofReal_zero, zero_mul, add_zero]
+        · exact (Complex.continuous_ofReal.comp (CosineTransfer.continuous_wave j)).integrableOn_Ioc
+        · exact Continuous.integrableOn_Ioc (by fun_prop)
+      simp_rw [integral_const_mul, mean, CosineTransfer.integral_wave]
+      simp [Finset.sum_filter, apply_ite Complex.ofReal]
     · intro i _
-      exact (continuous_const.mul (wave_continuous _)).integrableOn_Ioc
+      exact Continuous.integrableOn_Ioc (by unfold wave; fun_prop)
 
 end TrigCost
 end BlaschkeBound
